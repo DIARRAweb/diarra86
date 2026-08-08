@@ -1,0 +1,3078 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mady Command Center — MaliPay</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+  <style>
+    :root{
+      --bg:#020b18;
+      --bg-2:#061426;
+      --panel:#07182c;
+      --panel-2:#0a2039;
+      --line:rgba(120,185,255,.16);
+      --line-strong:rgba(72,166,255,.30);
+      --text:#f7fbff;
+      --muted:#8fa8c3;
+      --blue:#168bff;
+      --cyan:#00d9ff;
+      --green:#1ef28c;
+      --orange:#ff9a2e;
+      --red:#ff4f62;
+      --violet:#9c5cff;
+      --shadow:0 18px 55px rgba(0,0,0,.35);
+      --radius:18px;
+      --sidebar:250px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:"Inter",sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 48% 4%, rgba(0,132,255,.12), transparent 28%),
+        radial-gradient(circle at 82% 50%, rgba(62,0,255,.08), transparent 30%),
+        linear-gradient(145deg,#020915 0%,#03101f 50%,#020b18 100%);
+      overflow-x:hidden;
+    }
+
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    a{color:inherit;text-decoration:none}
+
+    .app-shell{
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:var(--sidebar) minmax(0,1fr);
+    }
+
+    /* SIDEBAR */
+    .sidebar{
+      position:fixed;
+      inset:0 auto 0 0;
+      width:var(--sidebar);
+      padding:24px 16px;
+      background:rgba(2,10,23,.90);
+      border-right:1px solid var(--line);
+      backdrop-filter:blur(18px);
+      z-index:50;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:3px 8px 24px;
+    }
+
+    .brand-name{
+      font-size:29px;
+      font-weight:900;
+      letter-spacing:-1.3px;
+    }
+
+    .brand-name i{
+      font-size:20px;
+      color:var(--cyan);
+      filter:drop-shadow(0 0 10px rgba(0,217,255,.7));
+    }
+
+    .menu-toggle{
+      width:40px;height:40px;border:0;border-radius:12px;
+      color:#7dc4ff;background:transparent;font-size:20px;
+    }
+
+    .nav-list{
+      display:grid;
+      gap:7px;
+      overflow:auto;
+      padding-right:3px;
+    }
+
+    .nav-item{
+      position:relative;
+      min-height:48px;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:0 15px;
+      border:1px solid transparent;
+      border-radius:13px;
+      color:#a8b9cf;
+      font-weight:600;
+      transition:.2s ease;
+    }
+
+    .nav-item i{
+      width:21px;
+      text-align:center;
+      font-size:16px;
+    }
+
+    .nav-item:hover{
+      color:#fff;
+      background:rgba(38,125,226,.10);
+      border-color:rgba(77,164,255,.15);
+    }
+
+    .nav-item.active{
+      color:#fff;
+      background:linear-gradient(135deg,#0a72d9,#13549a);
+      border-color:rgba(73,174,255,.44);
+      box-shadow:0 8px 25px rgba(0,103,220,.28), inset 0 1px 0 rgba(255,255,255,.12);
+    }
+
+    .nav-item.active i{color:#b8efff}
+
+    .mady-mini{
+      margin-top:auto;
+      border:1px solid var(--line-strong);
+      border-radius:16px;
+      padding:13px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      background:linear-gradient(145deg,rgba(7,27,50,.9),rgba(3,14,28,.9));
+    }
+
+    .mady-mini img{
+      width:48px;height:48px;object-fit:cover;border-radius:50%;
+      border:2px solid var(--cyan);
+      box-shadow:0 0 18px rgba(0,210,255,.45);
+    }
+
+    .mady-mini strong{display:block;font-size:14px}
+    .mady-mini small{color:var(--muted);font-size:11px}
+    .online-dot{
+      display:inline-block;width:8px;height:8px;border-radius:50%;
+      background:var(--green);box-shadow:0 0 9px var(--green);margin-right:5px;
+    }
+    .ai-badge{
+      margin-left:5px;padding:3px 7px;border-radius:7px;
+      font-size:9px;background:#1189d7;color:#dff8ff;
+    }
+
+    /* MAIN */
+    .main{
+      grid-column:2;
+      min-width:0;
+      padding:0 22px 24px;
+    }
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:40;
+      min-height:78px;
+      display:flex;
+      align-items:center;
+      gap:18px;
+      padding:14px 0;
+      border-bottom:1px solid var(--line);
+      background:rgba(2,11,24,.78);
+      backdrop-filter:blur(20px);
+    }
+
+    .title-wrap{min-width:300px}
+    .title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .title-row h1{
+      margin:0;
+      font-size:25px;
+      letter-spacing:-.7px;
+    }
+    .title-wrap p{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .admin-pill{
+      padding:5px 10px;border-radius:999px;
+      background:rgba(0,139,255,.20);
+      border:1px solid rgba(0,160,255,.35);
+      color:#79d6ff;font-size:10px;font-weight:700;
+    }
+
+    .service-strip{
+      margin-left:auto;
+      display:flex;
+      align-items:center;
+      gap:0;
+      border:1px solid var(--line);
+      border-radius:13px;
+      overflow:hidden;
+      background:rgba(5,18,34,.72);
+    }
+
+    .service-chip{
+      min-width:108px;
+      padding:8px 12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      border-right:1px solid var(--line);
+    }
+    .service-chip:last-child{border-right:0}
+    .service-chip i{
+      width:28px;height:28px;border-radius:50%;
+      display:grid;place-items:center;
+      background:rgba(65,147,255,.10);
+      color:#9acbff;
+    }
+    .service-chip strong{display:block;font-size:10px}
+    .service-chip small{display:block;font-size:9px;margin-top:2px}
+    .ok{color:var(--green)}
+    .warn{color:var(--orange)}
+    .danger{color:var(--red)}
+
+    .top-tools{
+      display:flex;align-items:center;gap:14px;margin-left:6px;
+    }
+    .clock{
+      text-align:right;min-width:95px;
+    }
+    .clock strong{font-size:12px}
+    .clock small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+
+    .admin-profile{
+      display:flex;align-items:center;gap:10px;
+    }
+    .admin-profile img{
+      width:42px;height:42px;border-radius:50%;object-fit:cover;
+      border:2px solid #dce8f6;
+    }
+    .admin-profile strong{display:block;font-size:11px}
+    .admin-profile small{display:block;color:#9cb3c9;font-size:9px;margin-top:3px}
+
+    .icon-btn{
+      position:relative;
+      width:40px;height:40px;border-radius:12px;
+      border:1px solid var(--line);
+      color:#9ed7ff;background:rgba(8,25,45,.7);
+    }
+    .icon-btn .badge{
+      position:absolute;top:-5px;right:-5px;
+      min-width:18px;height:18px;border-radius:9px;
+      display:grid;place-items:center;padding:0 5px;
+      font-size:9px;font-weight:800;color:#fff;background:#e63b49;
+    }
+
+    /* HERO */
+    .hero-grid{
+      display:grid;
+      grid-template-columns:minmax(0,1.7fr) minmax(360px,1fr);
+      border-bottom:1px solid var(--line);
+    }
+
+    .mady-stage{
+      position:relative;
+      min-height:486px;
+      border-right:1px solid var(--line);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      overflow:hidden;
+    }
+
+    .mady-stage::before{
+      content:"";
+      position:absolute;
+      width:620px;height:620px;border-radius:50%;
+      background:radial-gradient(circle,rgba(0,139,255,.12),transparent 63%);
+      filter:blur(5px);
+    }
+
+    .mady-status{
+      position:absolute;
+      top:24px;left:0;
+      min-width:240px;
+      padding:18px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(5,21,38,.78);
+      box-shadow:var(--shadow);
+    }
+    .mady-status .label{
+      color:#c7d9e8;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.5px;
+    }
+    .mady-status-row{
+      display:flex;align-items:center;gap:14px;margin-top:12px;
+    }
+    .pulse-icon{
+      width:43px;height:43px;border-radius:50%;
+      display:grid;place-items:center;
+      color:var(--green);
+      background:rgba(15,245,139,.12);
+      font-size:20px;
+    }
+    .mady-status-row strong{display:block;color:var(--green);font-size:13px}
+    .mady-status-row small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+
+    .voice-mode{
+      position:absolute;
+      top:28px;right:24px;
+      min-width:142px;
+      padding:12px 14px;
+      display:flex;align-items:center;gap:12px;
+      color:#fff;
+      background:rgba(6,35,65,.8);
+      border:1px solid rgba(33,155,255,.65);
+      border-radius:12px;
+    }
+    .voice-mode i{font-size:25px;color:#9ce8ff}
+    .voice-mode strong{display:block;font-size:11px}
+    .voice-mode small{display:block;color:#9fc0dc;font-size:9px;margin-top:4px}
+
+    .avatar-zone{
+      position:relative;
+      width:520px;
+      text-align:center;
+      z-index:2;
+      padding-top:20px;
+    }
+
+    .wave{
+      position:absolute;
+      left:-95px;right:-95px;top:205px;
+      height:90px;
+      opacity:.75;
+      background:
+        repeating-linear-gradient(90deg,
+          transparent 0 5px,
+          rgba(0,139,255,.0) 5px 7px);
+      pointer-events:none;
+    }
+
+    .wave-bars{
+      display:flex;align-items:center;justify-content:center;gap:3px;height:100%;
+    }
+
+    .wave-bars span{
+      width:2px;border-radius:4px;
+      background:linear-gradient(to top,transparent,#0e8cff,#00e5ff,transparent);
+      box-shadow:0 0 8px rgba(0,152,255,.7);
+      animation:wave 1.35s ease-in-out infinite;
+    }
+
+    @keyframes wave{
+      0%,100%{height:8px;opacity:.35}
+      50%{height:var(--h);opacity:1}
+    }
+
+    .avatar-ring{
+      position:relative;
+      width:310px;height:310px;
+      margin:0 auto;
+      border-radius:50%;
+      display:grid;place-items:center;
+      background:linear-gradient(145deg,rgba(4,30,57,.95),rgba(0,10,23,.95));
+      border:2px solid #158cff;
+      box-shadow:
+        0 0 0 12px rgba(0,133,255,.08),
+        0 0 0 25px rgba(0,133,255,.04),
+        0 0 45px rgba(0,148,255,.55),
+        inset 0 0 30px rgba(0,119,255,.15);
+      z-index:3;
+    }
+
+    .avatar-ring::before{
+      content:"";
+      position:absolute;inset:-20px;border-radius:50%;
+      border:1px solid rgba(48,166,255,.55);
+      border-left-color:transparent;
+      border-bottom-color:transparent;
+      animation:spin 7s linear infinite;
+    }
+
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .avatar-ring img{
+      width:288px;height:288px;border-radius:50%;
+      object-fit:cover;object-position:center 28%;
+      filter:saturate(.95) contrast(1.03);
+    }
+
+    .mady-message{
+      margin-top:18px;
+      font-size:17px;
+      font-weight:800;
+    }
+    .mady-sub{
+      margin-top:6px;
+      color:#a3bad1;
+      font-size:11px;
+    }
+
+    .voice-controls{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:80px;
+      margin-top:18px;
+    }
+
+    .square-control{
+      width:82px;height:64px;border-radius:13px;
+      border:1px solid var(--line);
+      background:rgba(6,24,43,.74);
+      color:#b7cce0;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+      font-size:10px;
+    }
+    .square-control i{font-size:17px;color:#c6dcf2}
+
+    .main-mic{
+      width:72px;height:72px;border-radius:50%;
+      border:2px solid #2ab4ff;
+      color:#fff;font-size:29px;
+      background:radial-gradient(circle at 35% 30%,#38c9ff,#1662d9 55%,#0a2c6c);
+      box-shadow:
+        0 0 0 8px rgba(0,137,255,.12),
+        0 0 28px rgba(0,170,255,.82),
+        inset 0 0 15px rgba(255,255,255,.20);
+      transition:.2s;
+    }
+    .main-mic:hover{transform:scale(1.05)}
+    .main-mic.listening{animation:micPulse 1s infinite}
+    @keyframes micPulse{
+      50%{box-shadow:0 0 0 16px rgba(0,174,255,.05),0 0 45px rgba(0,218,255,1)}
+    }
+
+    /* ALERTS */
+    .alerts-panel{
+      min-width:0;
+      padding:18px 0 18px 16px;
+    }
+
+    .panel{
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:linear-gradient(145deg,rgba(7,25,45,.88),rgba(5,18,34,.88));
+      box-shadow:var(--shadow);
+    }
+
+    .panel-head{
+      min-height:48px;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 17px;
+      border-bottom:1px solid var(--line);
+    }
+    .panel-head h2,.panel-head h3{
+      margin:0;font-size:13px;letter-spacing:.25px;
+    }
+    .panel-head button{
+      border:0;background:none;color:#aabbd0;font-size:9px;
+    }
+
+    .alerts-list{padding:4px 0}
+    .alert-item{
+      min-height:60px;
+      display:grid;
+      grid-template-columns:42px 1fr auto;
+      gap:10px;
+      align-items:center;
+      padding:8px 14px;
+      border-bottom:1px solid rgba(125,181,235,.10);
+    }
+    .alert-item:last-child{border-bottom:0}
+    .alert-icon{
+      width:38px;height:38px;border-radius:50%;
+      display:grid;place-items:center;font-size:16px;
+    }
+    .alert-icon.red{background:rgba(255,58,83,.15);color:var(--red)}
+    .alert-icon.orange{background:rgba(255,152,37,.15);color:var(--orange)}
+    .alert-icon.blue{background:rgba(28,144,255,.15);color:#31a6ff}
+    .alert-icon.green{background:rgba(24,241,137,.14);color:var(--green)}
+
+    .alert-copy strong{display:block;font-size:11px}
+    .alert-copy small{display:block;margin-top:5px;color:var(--muted);font-size:9px}
+    .alert-meta{text-align:right}
+    .alert-meta time{display:block;color:#9fb2c7;font-size:9px}
+    .severity{
+      display:inline-block;margin-top:7px;padding:4px 11px;border-radius:999px;
+      font-size:8px;border:1px solid currentColor;
+    }
+
+    .alert-stats{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px;
+    }
+    .stat-small{
+      min-height:90px;padding:13px;border-radius:14px;
+      border:1px solid var(--line);background:rgba(6,20,37,.82);
+      position:relative;overflow:hidden;
+    }
+    .stat-small label{font-size:8px;font-weight:800}
+    .stat-small strong{display:block;font-size:25px;margin-top:9px}
+    .stat-small small{display:block;color:var(--muted);font-size:8px;margin-top:5px}
+    .stat-small i{
+      position:absolute;right:12px;top:35px;
+      width:35px;height:35px;border-radius:50%;
+      display:grid;place-items:center;background:rgba(46,145,255,.12);
+    }
+
+    /* KPI */
+    .kpi-grid{
+      display:grid;
+      grid-template-columns:repeat(6,minmax(160px,1fr));
+      gap:10px;
+      padding:12px 0;
+      border-bottom:1px solid var(--line);
+    }
+
+    .kpi-card{
+      min-height:112px;
+      padding:16px;
+      border-radius:15px;
+      border:1px solid var(--line);
+      background:linear-gradient(145deg,rgba(7,25,45,.90),rgba(5,19,35,.82));
+      position:relative;overflow:hidden;
+    }
+    .kpi-card::after{
+      content:"";position:absolute;inset:auto -25px -35px auto;
+      width:100px;height:100px;border-radius:50%;background:var(--glow,rgba(0,139,255,.12));
+      filter:blur(14px);
+    }
+    .kpi-card label{font-size:9px;font-weight:700}
+    .kpi-value{display:flex;align-items:baseline;gap:8px;margin-top:11px}
+    .kpi-value strong{font-size:22px}
+    .kpi-value span{font-size:10px;font-weight:800}
+    .kpi-card small{display:block;color:var(--muted);font-size:8px;margin-top:7px}
+    .kpi-icon{
+      position:absolute;right:14px;top:31px;
+      width:48px;height:48px;border-radius:50%;
+      display:grid;place-items:center;
+      border:1px solid currentColor;
+      background:rgba(2,15,29,.38);
+      font-size:19px;
+    }
+
+    /* LOWER */
+    .lower-grid{
+      display:grid;
+      grid-template-columns:1.08fr .9fr .96fr;
+      gap:12px;
+      padding-top:12px;
+    }
+
+    .activity-list{padding:10px 14px 14px}
+    .activity-row{
+      display:grid;
+      grid-template-columns:25px 58px 1fr;
+      gap:8px;
+      align-items:center;
+      min-height:31px;
+      font-size:9px;
+    }
+    .activity-row i{
+      width:23px;height:23px;border-radius:7px;display:grid;place-items:center;
+    }
+    .activity-row time{color:#8198af}
+    .activity-row span{color:#c9d8e7}
+
+    .panel-footer{padding:0 14px 14px}
+    .outline-btn{
+      padding:8px 12px;border-radius:9px;
+      border:1px solid var(--line-strong);
+      color:#d6eaff;background:rgba(4,19,35,.65);font-size:9px;
+    }
+
+    .quick-grid{
+      display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:13px;
+    }
+    .quick-action{
+      min-height:62px;
+      padding:11px;
+      display:flex;align-items:center;gap:12px;text-align:left;
+      border:1px solid var(--line);
+      border-radius:11px;
+      color:#dbe9f5;
+      background:rgba(6,24,43,.72);
+      font-size:10px;
+      transition:.2s;
+    }
+    .quick-action:hover{
+      border-color:#298ee8;
+      transform:translateY(-1px);
+      background:rgba(11,42,73,.9);
+    }
+    .quick-action i{font-size:21px;color:#a8c8e8}
+
+    .services-list{padding:4px 0}
+    .service-row{
+      min-height:51px;padding:8px 14px;
+      display:grid;grid-template-columns:34px 1fr auto;
+      align-items:center;gap:10px;
+      border-bottom:1px solid rgba(125,181,235,.10);
+    }
+    .service-row:last-child{border-bottom:0}
+    .service-logo{
+      width:29px;height:29px;border-radius:50%;display:grid;place-items:center;
+      background:rgba(25,151,255,.12);
+    }
+    .service-row strong{display:block;font-size:10px}
+    .service-row small{display:block;color:var(--muted);font-size:8px;margin-top:3px}
+    .status-pill{
+      padding:5px 10px;border-radius:999px;font-size:8px;
+      background:rgba(20,239,132,.10);color:var(--green);
+      border:1px solid rgba(20,239,132,.18);
+    }
+
+    .floating-voice{
+      position:fixed;right:20px;bottom:20px;
+      width:58px;height:58px;border-radius:50%;
+      border:1px solid #39b7ff;color:#fff;font-size:20px;
+      background:linear-gradient(145deg,#087be7,#2347cc);
+      box-shadow:0 0 25px rgba(0,154,255,.65);
+      z-index:30;
+    }
+
+    /* TRANSCRIPT DRAWER */
+    .transcript{
+      position:fixed;right:20px;bottom:90px;width:min(420px,calc(100vw - 40px));
+      max-height:360px;overflow:auto;
+      border:1px solid var(--line-strong);
+      border-radius:16px;background:rgba(3,14,28,.97);
+      box-shadow:0 24px 70px rgba(0,0,0,.55);
+      z-index:60;padding:16px;display:none;
+    }
+    .transcript.show{display:block}
+    .transcript h3{margin:0 0 13px;font-size:13px}
+    .message{
+      max-width:86%;padding:10px 12px;border-radius:13px;
+      margin:8px 0;font-size:10px;line-height:1.5;
+    }
+    .message.admin{margin-left:auto;background:#0b5faf}
+    .message.mady{background:#0a243f;border:1px solid var(--line)}
+
+
+    /* =====================================================
+       ESPACE DE TRAVAIL ADMINISTRATIF INTÉGRÉ
+    ===================================================== */
+
+    .command-dashboard{
+      display:block;
+    }
+
+    .command-dashboard.workspace-hidden{
+      display:none;
+    }
+
+    .admin-workspace{
+      display:none;
+      min-height:calc(100vh - 104px);
+      padding:18px 0 0;
+    }
+
+    .admin-workspace.show{
+      display:block;
+    }
+
+    .workspace-shell{
+      min-height:calc(100vh - 122px);
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      border:1px solid var(--line-strong);
+      border-radius:18px;
+      background:linear-gradient(145deg,rgba(5,22,41,.96),rgba(2,12,25,.96));
+      box-shadow:var(--shadow);
+    }
+
+    .workspace-toolbar{
+      min-height:66px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:11px 15px;
+      border-bottom:1px solid var(--line);
+      background:rgba(4,18,34,.92);
+    }
+
+    .workspace-back,
+    .workspace-refresh,
+    .workspace-external{
+      width:42px;
+      height:42px;
+      flex:0 0 42px;
+      display:grid;
+      place-items:center;
+      border:1px solid var(--line-strong);
+      border-radius:12px;
+      color:#d9efff;
+      background:rgba(12,42,72,.80);
+      transition:.2s ease;
+    }
+
+    .workspace-back:hover,
+    .workspace-refresh:hover,
+    .workspace-external:hover{
+      transform:translateY(-1px);
+      border-color:#2aa7ff;
+      background:rgba(17,72,120,.92);
+    }
+
+    .workspace-heading{
+      min-width:0;
+      flex:1;
+    }
+
+    .workspace-heading strong{
+      display:block;
+      overflow:hidden;
+      white-space:nowrap;
+      text-overflow:ellipsis;
+      font-size:14px;
+    }
+
+    .workspace-heading small{
+      display:block;
+      margin-top:4px;
+      color:var(--muted);
+      font-size:9px;
+    }
+
+    .workspace-frame-wrap{
+      position:relative;
+      flex:1;
+      min-height:calc(100vh - 190px);
+      background:#fff;
+    }
+
+    .workspace-loader{
+      position:absolute;
+      inset:0;
+      z-index:3;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:13px;
+      color:#dff4ff;
+      background:linear-gradient(145deg,#06172b,#020d1c);
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .workspace-loader.hidden{
+      display:none;
+    }
+
+    .workspace-loader i{
+      color:var(--cyan);
+      font-size:21px;
+    }
+
+    #adminWorkspaceFrame{
+      width:100%;
+      height:100%;
+      min-height:calc(100vh - 190px);
+      display:block;
+      border:0;
+      background:#fff;
+    }
+
+    .nav-item[data-page]{
+      cursor:pointer;
+    }
+
+    .nav-item.workspace-active{
+      color:#fff;
+      background:linear-gradient(135deg,#0a72d9,#13549a);
+      border-color:rgba(73,174,255,.44);
+      box-shadow:0 8px 25px rgba(0,103,220,.28), inset 0 1px 0 rgba(255,255,255,.12);
+    }
+
+    @media(max-width:680px){
+      .admin-workspace{
+        padding-top:10px;
+      }
+
+      .workspace-shell{
+        min-height:calc(100vh - 90px);
+        border-radius:14px;
+      }
+
+      .workspace-toolbar{
+        min-height:58px;
+        padding:8px;
+      }
+
+      .workspace-frame-wrap,
+      #adminWorkspaceFrame{
+        min-height:calc(100vh - 148px);
+      }
+
+      .workspace-external{
+        display:none;
+      }
+    }
+
+    @media(max-width:1250px){
+      .service-strip{display:none}
+      .kpi-grid{grid-template-columns:repeat(3,1fr)}
+      .lower-grid{grid-template-columns:1fr 1fr}
+      .lower-grid .panel:last-child{grid-column:1/-1}
+    }
+
+    @media(max-width:940px){
+      :root{--sidebar:78px}
+      .brand-name,.nav-item span,.mady-mini div{display:none}
+      .brand{justify-content:center}
+      .menu-toggle{display:none}
+      .nav-item{justify-content:center;padding:0}
+      .mady-mini{justify-content:center;padding:9px}
+      .mady-mini img{width:42px;height:42px}
+      .title-wrap{min-width:0}
+      .admin-profile div,.clock{display:none}
+      .hero-grid{grid-template-columns:1fr}
+      .mady-stage{border-right:0;border-bottom:1px solid var(--line)}
+      .alerts-panel{padding-left:0}
+      .lower-grid{grid-template-columns:1fr}
+      .lower-grid .panel:last-child{grid-column:auto}
+    }
+
+    @media(max-width:680px){
+      .main{padding:0 12px 18px}
+      .topbar{min-height:70px}
+      .title-row h1{font-size:18px}
+      .title-wrap p,.admin-pill{display:none}
+      .hero-grid{display:block}
+      .mady-stage{min-height:520px}
+      .mady-status{left:8px;top:16px;min-width:200px}
+      .voice-mode{right:8px;top:16px;min-width:auto}
+      .voice-mode div{display:none}
+      .avatar-zone{width:100%;padding-top:80px}
+      .avatar-ring{width:265px;height:265px}
+      .avatar-ring img{width:245px;height:245px}
+      .voice-controls{gap:34px}
+      .kpi-grid{grid-template-columns:1fr 1fr}
+      .alert-stats{grid-template-columns:1fr}
+      .lower-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-name"><i class="fa-solid fa-feather-pointed"></i>MaliPay</div>
+        <button class="menu-toggle" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      </div>
+
+      <nav class="nav-list">
+        <a class="nav-item active" href="#" data-home="true">
+          <i class="fa-solid fa-tower-broadcast"></i>
+          <span>Command Center</span>
+        </a>
+
+        <a class="nav-item" href="admin.html" data-page="admin.html" data-title="Tableau de bord administrateur">
+          <i class="fa-solid fa-house-chimney"></i>
+          <span>Tableau de bord</span>
+        </a>
+
+        <a class="nav-item" href="users.html" data-page="users.html" data-title="Utilisateurs et agents">
+          <i class="fa-solid fa-users"></i>
+          <span>Utilisateurs & Agents</span>
+        </a>
+
+        <a class="nav-item" href="history.html" data-page="history.html" data-title="Historique et transactions">
+          <i class="fa-solid fa-money-bill-transfer"></i>
+          <span>Transactions</span>
+        </a>
+
+        <a class="nav-item" href="claims.html" data-page="claims.html" data-title="Réclamations">
+          <i class="fa-solid fa-circle-question"></i>
+          <span>Réclamations</span>
+        </a>
+
+        <a class="nav-item" href="autopilot.html" data-page="autopilot.html" data-title="Auto-Pilot MaliPay">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Auto-Pilot</span>
+        </a>
+
+        <a class="nav-item" href="treasury.html" data-page="treasury.html" data-title="Trésorerie">
+          <i class="fa-solid fa-vault"></i>
+          <span>Trésorerie</span>
+        </a>
+
+        <a class="nav-item" href="pub.html" data-page="pub.html" data-title="Gestion des arrière-plans">
+          <i class="fa-solid fa-images"></i>
+          <span>Arrière-plans</span>
+        </a>
+
+        <a class="nav-item" href="currencies.html" data-page="currencies.html" data-title="Gestion des devises">
+          <i class="fa-solid fa-coins"></i>
+          <span>Devises</span>
+        </a>
+
+        <a class="nav-item" href="money-monitor.html" data-page="money-monitor.html" data-title="Money Monitor">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Money Monitor</span>
+        </a>
+
+        <a class="nav-item" href="service-appel.html" data-page="service-appel.html" data-title="Service Assistance">
+          <i class="fa-solid fa-headset"></i>
+          <span>Service Assistance</span>
+        </a>
+
+        <a class="nav-item" href="carte.html" data-page="carte.html" data-title="Gestion des cartes MaliPay">
+          <i class="fa-solid fa-credit-card"></i>
+          <span>Gestion des cartes</span>
+        </a>
+
+        <a class="nav-item" href="#" data-logout="true">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Déconnexion</span>
+        </a>
+      </nav>
+
+      <div class="mady-mini">
+        <img src="mady-admin-avatar.png" alt="Avatar de Mady">
+        <div>
+          <strong>Mady <span class="ai-badge">AI</span></strong>
+          <small><span class="online-dot"></span>En ligne et active</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="title-wrap">
+          <div class="title-row">
+            <h1>Mady Command Center</h1>
+            <span class="admin-pill">Super Administrateur</span>
+          </div>
+          <p>Intelligence, surveillance et commandement central de MaliPay</p>
+        </div>
+
+        <div class="service-strip">
+          <div class="service-chip">
+            <i class="fa-solid fa-shield-halved"></i>
+            <div><strong>Serveur</strong><small class="ok" id="serverStatusTop">En ligne</small></div>
+          </div>
+          <div class="service-chip">
+            <i class="fa-solid fa-fire-flame-curved"></i>
+            <div><strong>Firebase</strong><small class="ok" id="firebaseStatusTop">Connexion…</small></div>
+          </div>
+          <div class="service-chip">
+            <i class="fa-solid fa-money-bill-wave"></i>
+            <div><strong>pawaPay</strong><small class="ok" id="pawapayStatusTop">Vérification…</small></div>
+          </div>
+          <div class="service-chip">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div><strong>Reloadly</strong><small class="warn" id="reloadlyStatusTop">Vérification…</small></div>
+          </div>
+        </div>
+
+        <div class="top-tools">
+          <div class="clock">
+            <strong id="clockText">00:00:00</strong>
+            <small id="dateText">--</small>
+          </div>
+
+          <div class="admin-profile">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=90" alt="Administrateur">
+            <div>
+              <strong>Idrissa DIARRA</strong>
+              <small>Super Admin</small>
+            </div>
+          </div>
+
+          <button class="icon-btn" title="Notifications">
+            <i class="fa-regular fa-bell"></i>
+            <span class="badge" id="topAlertBadge">0</span>
+          </button>
+        </div>
+      </header>
+
+            <div id="commandDashboard" class="command-dashboard">
+<section class="hero-grid">
+        <div class="mady-stage">
+          <div class="mady-status">
+            <div class="label"><span class="online-dot"></span> ÉTAT DE MADY</div>
+            <div class="mady-status-row">
+              <div class="pulse-icon"><i class="fa-solid fa-wave-square"></i></div>
+              <div>
+                <strong id="madyStatusText">En surveillance active</strong>
+                <small>Prête à recevoir vos instructions</small>
+              </div>
+            </div>
+          </div>
+
+          <button class="voice-mode">
+            <i class="fa-solid fa-microphone-lines"></i>
+            <div>
+              <strong>Mode Vocal</strong>
+              <small>Complet <i class="fa-solid fa-chevron-down" style="font-size:8px"></i></small>
+            </div>
+          </button>
+
+          <div class="avatar-zone">
+            <div class="wave">
+              <div class="wave-bars" id="waveBars"></div>
+            </div>
+
+            <div class="avatar-ring">
+              <img src="mady-admin-avatar.png" alt="Mady, intelligence administrative de MaliPay">
+            </div>
+
+            <div class="mady-message" id="madyMessage">Je vous écoute, Idrissa.</div>
+            <div class="mady-sub">Comment puis-je vous assister aujourd’hui ?</div>
+
+            <div class="voice-controls">
+              <button class="square-control" onclick="toggleTranscript()">
+                <i class="fa-regular fa-keyboard"></i>
+                <span>Clavier</span>
+              </button>
+
+              <button class="main-mic" id="mainMic" onclick="toggleMadyDemo()" title="Parler à Mady">
+                <i class="fa-solid fa-microphone"></i>
+              </button>
+
+              <button class="square-control" onclick="toggleSound()">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                <span>Haut-parleur</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="alerts-panel">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>ALERTES EN TEMPS RÉEL</h2>
+              <button>Voir tout <i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+
+            <div class="alerts-list" id="alertsList">
+              <article class="alert-item">
+                <div class="alert-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="alert-copy"><strong>Recharge pawaPay échouée</strong><small>Dépôt #PP-2026-7812 de 50 000 FCFA</small></div>
+                <div class="alert-meta"><time>23:47:59</time><span class="severity danger">Critique</span></div>
+              </article>
+
+              <article class="alert-item">
+                <div class="alert-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="alert-copy"><strong>Nouvelle réclamation ouverte</strong><small>Transfert MLP-2026-9941 par Boubacar T.</small></div>
+                <div class="alert-meta"><time>23:46:21</time><span class="severity warn">Élevée</span></div>
+              </article>
+
+              <article class="alert-item">
+                <div class="alert-icon orange"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="alert-copy"><strong>Tentative de connexion inhabituelle</strong><small>Sur le compte +223 76 12 34 56</small></div>
+                <div class="alert-meta"><time>23:45:10</time><span class="severity warn">Moyenne</span></div>
+              </article>
+
+              <article class="alert-item">
+                <div class="alert-icon blue"><i class="fa-solid fa-circle-info"></i></div>
+                <div class="alert-copy"><strong>Recharge pawaPay acceptée</strong><small>Dépôt #PP-2026-7811 de 25 000 FCFA</small></div>
+                <div class="alert-meta"><time>23:44:02</time><span class="severity" style="color:#35a6ff">Info</span></div>
+              </article>
+
+              <article class="alert-item">
+                <div class="alert-icon green"><i class="fa-solid fa-user"></i></div>
+                <div class="alert-copy"><strong>Nouvel utilisateur inscrit</strong><small>Awa Diakité — +223 67 89 45 12</small></div>
+                <div class="alert-meta"><time>23:43:11</time><span class="severity ok">Info</span></div>
+              </article>
+            </div>
+          </section>
+
+          <div class="alert-stats">
+            <div class="stat-small">
+              <label class="danger">ALERTES CRITIQUES</label>
+              <strong id="criticalAlertsCount">0</strong>
+              <small>Nécessitent votre attention</small>
+              <i class="fa-solid fa-triangle-exclamation danger"></i>
+            </div>
+            <div class="stat-small">
+              <label style="color:#59baff">ALERTES AUJOURD’HUI</label>
+              <strong id="todayAlertsCount">0</strong>
+              <small>Total des alertes</small>
+              <i class="fa-solid fa-bell" style="color:#22a2ff"></i>
+            </div>
+            <div class="stat-small">
+              <label class="ok">ÉVÉNEMENTS TRAITÉS</label>
+              <strong id="treatedEventsCount">0</strong>
+              <small>Aujourd’hui</small>
+              <i class="fa-solid fa-check ok"></i>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="kpi-grid">
+        <article class="kpi-card" style="--glow:rgba(0,236,144,.16)">
+          <label>Utilisateurs en ligne</label>
+          <div class="kpi-value"><strong id="onlineUsersCount">0</strong><span class="ok" id="onlineUsersTrend">Temps réel</span></div>
+          <small>Sur les 15 dernières minutes</small>
+          <div class="kpi-icon ok"><i class="fa-solid fa-user-group"></i></div>
+        </article>
+
+        <article class="kpi-card" style="--glow:rgba(0,132,255,.18)">
+          <label>Transactions aujourd’hui</label>
+          <div class="kpi-value"><strong id="todayTransactionsCount">0</strong><span class="ok" id="todayTransactionsTrend">Aujourd’hui</span></div>
+          <small>Volume : 125,4M FCFA</small>
+          <div class="kpi-icon" style="color:#1999ff"><i class="fa-solid fa-right-left"></i></div>
+        </article>
+
+        <article class="kpi-card" style="--glow:rgba(154,79,255,.18)">
+          <label>Volume transféré</label>
+          <div class="kpi-value"><strong id="todayTransferVolume">0</strong><span id="todayTransferCurrency">FCFA</span></div>
+          <small>Aujourd’hui</small>
+          <div class="kpi-icon" style="color:#ae63ff"><i class="fa-solid fa-wallet"></i></div>
+        </article>
+
+        <article class="kpi-card" style="--glow:rgba(255,146,32,.17)">
+          <label>Recharges en attente</label>
+          <div class="kpi-value"><strong id="pendingTopupsCount">0</strong><span class="warn" id="pendingTopupsTrend">En direct</span></div>
+          <small>En attente de traitement</small>
+          <div class="kpi-icon warn"><i class="fa-solid fa-clock"></i></div>
+        </article>
+
+        <article class="kpi-card" style="--glow:rgba(255,58,86,.16)">
+          <label>Réclamations ouvertes</label>
+          <div class="kpi-value"><strong id="openClaimsCount">0</strong><span class="danger" id="openClaimsTrend">En direct</span></div>
+          <small>En attente de réponse</small>
+          <div class="kpi-icon danger"><i class="fa-solid fa-clipboard-list"></i></div>
+        </article>
+
+        <article class="kpi-card" style="--glow:rgba(0,240,145,.15)">
+          <label>Commissions aujourd’hui</label>
+          <div class="kpi-value"><strong id="todayCommissions">0</strong><span id="todayCommissionsCurrency">FCFA</span></div>
+          <small>Revenus générés</small>
+          <div class="kpi-icon ok"><i class="fa-solid fa-coins"></i></div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <h3>FLUX D’ACTIVITÉS EN TEMPS RÉEL</h3>
+            <button>Filtrer <i class="fa-solid fa-chevron-down"></i></button>
+          </div>
+
+          <div class="activity-list" id="activityList">
+            <div class="activity-row"><i class="fa-solid fa-right-left" style="background:#0b7b46;color:#65ffad"></i><time>23:48:12</time><span>Transfert de 75 000 FCFA effectué vers +223 76 54 32 10</span></div>
+            <div class="activity-row"><i class="fa-solid fa-triangle-exclamation" style="background:#913d42;color:#ff8c96"></i><time>23:47:59</time><span>Recharge pawaPay échouée — Dépôt #PP-2026-7812</span></div>
+            <div class="activity-row"><i class="fa-solid fa-file-circle-exclamation" style="background:#9e5d16;color:#ffc269"></i><time>23:47:33</time><span>Réclamation ouverte par Souleymane K. (Transfert MLP-2026-9940)</span></div>
+            <div class="activity-row"><i class="fa-solid fa-mobile-screen" style="background:#157a46;color:#6dffb0"></i><time>23:47:18</time><span>Achat de crédit réussi — 5 000 FCFA (Malitel)</span></div>
+            <div class="activity-row"><i class="fa-solid fa-chart-simple" style="background:#0754a7;color:#7bc5ff"></i><time>23:46:55</time><span>Connexion suspecte détectée sur +223 66 78 90 12</span></div>
+          </div>
+
+          <div class="panel-footer"><button class="outline-btn">Voir tout le journal</button></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><h3>ACTIONS RAPIDES</h3></div>
+          <div class="quick-grid">
+            <button class="quick-action"><i class="fa-solid fa-magnifying-glass"></i><span>Rechercher un utilisateur</span></button>
+            <button class="quick-action"><i class="fa-solid fa-file-circle-check"></i><span>Rechercher une transaction</span></button>
+            <button class="quick-action"><i class="fa-solid fa-triangle-exclamation"></i><span>Voir les réclamations</span></button>
+            <button class="quick-action"><i class="fa-solid fa-paper-plane"></i><span>Envoyer notification</span></button>
+            <button class="quick-action"><i class="fa-solid fa-credit-card"></i><span>Gérer les recharges</span></button>
+            <button class="quick-action"><i class="fa-solid fa-screwdriver-wrench"></i><span>Mode maintenance</span></button>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><h3>ÉTAT DES SERVICES EXTERNES</h3></div>
+          <div class="services-list">
+            <div class="service-row">
+              <div class="service-logo ok"><i class="fa-solid fa-money-bill-wave"></i></div>
+              <div><strong>pawaPay</strong><small>API de dépôt et retrait</small></div>
+              <span class="status-pill">Opérationnel</span>
+            </div>
+            <div class="service-row">
+              <div class="service-logo" style="color:#a34fff"><i class="fa-solid fa-circle-nodes"></i></div>
+              <div><strong>Reloadly</strong><small>Airtime, Data, Canal+</small></div>
+              <span class="status-pill" style="color:var(--orange);background:rgba(255,145,25,.1);border-color:rgba(255,145,25,.2)">2 incidents</span>
+            </div>
+            <div class="service-row">
+              <div class="service-logo warn"><i class="fa-solid fa-fire-flame-curved"></i></div>
+              <div><strong>Firebase</strong><small>Base de données</small></div>
+              <span class="status-pill">Connecté</span>
+            </div>
+            <div class="service-row">
+              <div class="service-logo ok"><i class="fa-solid fa-server"></i></div>
+              <div><strong>Serveur MaliPay</strong><small>Infrastructure principale</small></div>
+              <span class="status-pill">En ligne</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      </div>
+
+      <section id="adminWorkspace" class="admin-workspace" aria-live="polite">
+        <div class="workspace-shell">
+          <div class="workspace-toolbar">
+            <button type="button" class="workspace-back" id="workspaceBackBtn" title="Retour au Command Center">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+
+            <div class="workspace-heading">
+              <strong id="workspaceTitle">Espace administratif</strong>
+              <small id="workspacePath">MaliPay Administration</small>
+            </div>
+
+            <button type="button" class="workspace-refresh" id="workspaceRefreshBtn" title="Actualiser la page">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+
+            <button type="button" class="workspace-external" id="workspaceExternalBtn" title="Ouvrir dans un nouvel onglet">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </button>
+          </div>
+
+          <div class="workspace-frame-wrap">
+            <div class="workspace-loader" id="workspaceLoader">
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              <span>Ouverture de la page administrative…</span>
+            </div>
+
+            <iframe
+              id="adminWorkspaceFrame"
+              title="Page administrative MaliPay"
+              src="about:blank"
+              loading="eager">
+            </iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="floating-voice" onclick="toggleTranscript()" title="Conversation avec Mady">
+    <i class="fa-solid fa-wave-square"></i>
+  </button>
+
+  <section class="transcript" id="transcriptPanel">
+    <h3><i class="fa-solid fa-comments"></i> Conversation administrative</h3>
+    <div class="message mady">Bonsoir Idrissa. Tous les systèmes principaux de MaliPay sont sous surveillance.</div>
+    <div class="message admin">Mady, résume-moi les alertes critiques.</div>
+    <div class="message mady">Trois alertes critiques nécessitent votre attention, dont une recharge pawaPay échouée.</div>
+  </section>
+
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+  import {
+    getDatabase,
+    ref,
+    get,
+    set,
+    update,
+    remove,
+    onValue,
+    query,
+    limitToLast
+  } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBsKMDF-nX-4tM_Hh0JPozZRuY9x9sFmh4",
+    authDomain: "securite-53ada.firebaseapp.com",
+    databaseURL: "https://securite-53ada-default-rtdb.firebaseio.com/",
+    projectId: "securite-53ada",
+    storageBucket: "securite-53ada.firebasestorage.app",
+    messagingSenderId: "675532854623",
+    appId: "1:675532854623:web:4d0ada89aa82b9632852ea"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  window.firebaseApp = app;
+
+window.firebaseDatabase = db;
+
+window.firebaseConfig = firebaseConfig;
+
+  const SUPER_ADMIN_PHONE = "+22399999999";
+  const ADMIN_SESSION_DURATION = 30 * 60 * 1000;
+
+  let verifiedAdmin = null;
+  let verifiedAdminSession = null;
+  let sessionRefreshTimer = null;
+
+  
+  function readStoredAdminSession(){
+    try{
+      return JSON.parse(
+        sessionStorage.getItem("madyAdminSession") || "null"
+      );
+    }catch(error){
+      return null;
+    }
+  }
+
+  function readStoredAdminUser(){
+    try{
+      return JSON.parse(
+        localStorage.getItem("loggedUser") || "null"
+      );
+    }catch(error){
+      return null;
+    }
+  }
+
+  async function writeAdminAudit(action, details = {}){
+    if(!verifiedAdminSession?.sessionId) return;
+
+    const auditId =
+      "AUDIT-" +
+      Date.now() +
+      "-" +
+      Math.random().toString(36).slice(2, 9);
+
+    try{
+      await set(
+        ref(db, "adminAuditLogs/" + auditId),
+        {
+          action,
+          adminPhone:
+            verifiedAdmin?.phone ||
+            verifiedAdminSession.phone ||
+            "",
+          adminName:
+            verifiedAdmin?.name ||
+            verifiedAdminSession.name ||
+            "Administrateur",
+          sessionId:
+            verifiedAdminSession.sessionId,
+          deviceId:
+            verifiedAdminSession.deviceId || "",
+          page:
+            "mady-command-center.html",
+          details,
+          createdAt:
+            Date.now()
+        }
+      );
+    }catch(error){
+      console.error(
+        "Journal d’audit non enregistré :",
+        error
+      );
+    }
+  }
+
+  async function verifyAdminAccess(){
+    const localAdmin =
+      readStoredAdminUser();
+
+    const localSession =
+      readStoredAdminSession();
+
+    if(
+      !localAdmin ||
+      !localSession ||
+      !localSession.sessionId
+    ){
+      redirectToLogin(
+        "Aucune session administrative"
+      );
+
+      return false;
+    }
+
+    if(
+      localAdmin.phone !== SUPER_ADMIN_PHONE ||
+      localAdmin.role !== "admin"
+    ){
+      redirectToLogin(
+        "Le compte local n’est pas le super administrateur"
+      );
+
+      return false;
+    }
+
+    const sessionSnap =
+      await get(
+        ref(
+          db,
+          "adminSessions/" +
+          localSession.sessionId
+        )
+      );
+
+    if(!sessionSnap.exists()){
+      redirectToLogin(
+        "Session absente de Firebase"
+      );
+
+      return false;
+    }
+
+    const remoteSession =
+      sessionSnap.val();
+
+    if(
+      remoteSession.active !== true ||
+      remoteSession.phone !== SUPER_ADMIN_PHONE ||
+      remoteSession.role !== "admin" ||
+      remoteSession.deviceId !== localSession.deviceId ||
+      Number(remoteSession.expiresAt || 0) <= Date.now()
+    ){
+      redirectToLogin(
+        "Session expirée ou non autorisée"
+      );
+
+      return false;
+    }
+
+    const adminSnap =
+      await get(
+        ref(
+          db,
+          "users/" +
+          SUPER_ADMIN_PHONE
+        )
+      );
+
+    if(!adminSnap.exists()){
+      redirectToLogin(
+        "Compte administrateur introuvable"
+      );
+
+      return false;
+    }
+
+    const adminUser =
+      adminSnap.val();
+
+    if(
+      adminUser.role !== "admin" ||
+      adminUser.frozen === true
+    ){
+      redirectToLogin(
+        "Compte administrateur désactivé"
+      );
+
+      return false;
+    }
+
+    verifiedAdmin = {
+      ...adminUser,
+      phone:
+        adminUser.phone ||
+        SUPER_ADMIN_PHONE
+    };
+
+    verifiedAdminSession = {
+      ...remoteSession,
+      sessionId:
+        localSession.sessionId
+    };
+
+    const now = Date.now();
+
+    await update(
+      ref(
+        db,
+        "adminSessions/" +
+        verifiedAdminSession.sessionId
+      ),
+      {
+        lastActivityAt:
+          now,
+        expiresAt:
+          now + ADMIN_SESSION_DURATION
+      }
+    );
+
+    verifiedAdminSession.lastActivityAt =
+      now;
+
+    verifiedAdminSession.expiresAt =
+      now + ADMIN_SESSION_DURATION;
+
+    sessionStorage.setItem(
+      "madyAdminSession",
+      JSON.stringify(
+        verifiedAdminSession
+      )
+    );
+
+    localStorage.setItem(
+      "loggedUser",
+      JSON.stringify(
+        verifiedAdmin
+      )
+    );
+
+    await writeAdminAudit(
+      "MADY_COMMAND_CENTER_OPENED",
+      {
+        accessGranted: true
+      }
+    );
+
+    return true;
+  }
+
+  function updateAdminIdentityUI(){
+    const adminName =
+      verifiedAdmin?.name ||
+      "Idrissa DIARRA";
+
+    const nameElement =
+      document.querySelector(
+        ".admin-profile strong"
+      );
+
+    const roleElement =
+      document.querySelector(
+        ".admin-profile small"
+      );
+
+    const photoElement =
+      document.querySelector(
+        ".admin-profile img"
+      );
+
+    if(nameElement){
+      nameElement.textContent =
+        adminName;
+    }
+
+    if(roleElement){
+      roleElement.textContent =
+        "Super Admin";
+    }
+
+    if(
+      photoElement &&
+      verifiedAdmin?.photo
+    ){
+      photoElement.src =
+        verifiedAdmin.photo;
+    }
+  }
+
+  async function refreshAdminSession(){
+    if(
+      !verifiedAdminSession?.sessionId
+    ){
+      redirectToLogin(
+        "Session administrative absente"
+      );
+
+      return;
+    }
+
+    const now = Date.now();
+
+    try{
+      await update(
+        ref(
+          db,
+          "adminSessions/" +
+          verifiedAdminSession.sessionId
+        ),
+        {
+          lastActivityAt:
+            now,
+          expiresAt:
+            now +
+            ADMIN_SESSION_DURATION
+        }
+      );
+
+      verifiedAdminSession.lastActivityAt =
+        now;
+
+      verifiedAdminSession.expiresAt =
+        now +
+        ADMIN_SESSION_DURATION;
+
+      sessionStorage.setItem(
+        "madyAdminSession",
+        JSON.stringify(
+          verifiedAdminSession
+        )
+      );
+    }catch(error){
+      redirectToLogin(
+        "Impossible de renouveler la session"
+      );
+    }
+  }
+
+  function startAdminSessionProtection(){
+    const activityEvents = [
+      "click",
+      "keydown",
+      "touchstart"
+    ];
+
+    let activityTimer = null;
+
+    const onActivity = ()=>{
+      clearTimeout(activityTimer);
+
+      activityTimer =
+        setTimeout(
+          refreshAdminSession,
+          800
+        );
+    };
+
+    activityEvents.forEach(
+      eventName=>{
+        document.addEventListener(
+          eventName,
+          onActivity,
+          {
+            passive: true
+          }
+        );
+      }
+    );
+
+    sessionRefreshTimer =
+      setInterval(
+        refreshAdminSession,
+        5 * 60 * 1000
+      );
+  }
+
+  window.secureMadyLogout =
+  async function(){
+    try{
+      if(
+        verifiedAdminSession?.sessionId
+      ){
+        await update(
+          ref(
+            db,
+            "adminSessions/" +
+            verifiedAdminSession.sessionId
+          ),
+          {
+            active: false,
+            endedAt:
+              Date.now()
+          }
+        );
+
+        await writeAdminAudit(
+          "MADY_COMMAND_CENTER_LOGOUT",
+          {
+            voluntary: true
+          }
+        );
+      }
+    }catch(error){
+      console.error(
+        "Erreur fermeture session admin :",
+        error
+      );
+    }
+
+    sessionStorage.removeItem(
+      "madyAdminSession"
+    );
+
+    localStorage.removeItem(
+      "loggedUser"
+    );
+
+    window.location.replace(
+      "index.html"
+    );
+  };
+
+
+  const state = {
+    soundEnabled: true,
+    listening: false,
+    speechUnlocked: false,
+    initialDataLoaded: false,
+    announcedEventIds: new Set(),
+    events: [],
+    alerts: [],
+    users: {},
+    history: {},
+    topups: {},
+    claims: {},
+    treasury: {},
+    scheduledTransfers: {},
+    airtimeRequests: {},
+    dataRequests: {},
+    canalRequests: {},
+    onlineUsers: new Set(),
+    knownPresence: {}
+  };
+
+  /* ==========================================================
+   INITIALISATION DES MOTEURS IA
+========================================================== */
+
+const EventBusEngine =
+    window.EventBusEngine || null;
+
+const FirebaseGateway =
+    window.FirebaseGateway || null;
+
+const MemoryEngine =
+    window.MemoryEngine || null;
+
+const PresenceEngine =
+    window.PresenceEngine || null;
+
+const MonitoringEngine =
+    window.MonitoringEngine || null;
+
+const SecurityEngine =
+    window.SecurityEngine || null;
+
+const SpeechEngine =
+    window.SpeechEngine || null;
+
+const VoiceEngine =
+    window.VoiceEngine || null;
+
+const VisionEngine =
+    window.VisionEngine || null;
+
+const AnalyticsEngine =
+    window.AnalyticsEngine || null;
+
+const AutomationEngine =
+    window.AutomationEngine || null;
+
+const AndroidBridge =
+    window.AndroidBridge || null;
+
+const ApiGateway =
+    window.ApiGateway || null;
+
+const AiBrain =
+    window.AiBrain || null;
+
+const MadyCore =
+    window.MadyCore || null;
+
+let eventBus = null;
+let firebaseGateway = null;
+let memoryEngine = null;
+let presenceEngine = null;
+let monitoringEngine = null;
+let securityEngine = null;
+let speechEngine = null;
+let voiceEngine = null;
+let visionEngine = null;
+let analyticsEngine = null;
+let automationEngine = null;
+let androidBridge = null;
+let apiGateway = null;
+let aiBrain = null;
+
+let mady = null;
+
+async function initializeMadyAI(){
+
+    if(mady){
+        return mady;
+    }
+
+    console.log("🧠 Initialisation de Mady...");
+
+    eventBus =
+        new EventBusEngine();
+
+    firebaseGateway =
+    new FirebaseGateway({
+
+        app: window.firebaseApp,
+
+        database: window.firebaseDatabase,
+
+        config: window.firebaseConfig
+
+    });
+
+    memoryEngine =
+        new MemoryEngine();
+
+    presenceEngine =
+        new PresenceEngine();
+
+    monitoringEngine =
+        new MonitoringEngine();
+
+    securityEngine =
+        new SecurityEngine();
+
+    speechEngine =
+        new SpeechEngine();
+
+    voiceEngine =
+        new VoiceEngine();
+
+    visionEngine =
+        new VisionEngine();
+
+    analyticsEngine =
+        new AnalyticsEngine();
+
+    automationEngine =
+        new AutomationEngine();
+
+    androidBridge =
+        new AndroidBridge();
+
+    apiGateway =
+        new ApiGateway();
+
+    aiBrain =
+        new AiBrain();
+
+    mady =
+    new MadyCore({
+
+        eventBus,
+
+        firebaseGateway,
+
+        memoryEngine,
+
+        presenceEngine,
+
+        monitoringEngine,
+
+        securityEngine,
+
+        speechEngine,
+
+        voiceEngine,
+
+        visionEngine,
+
+        analyticsEngine,
+
+        automationEngine,
+
+        androidBridge,
+
+        apiGateway,
+
+        aiBrain,
+
+        adminPhone:
+            SUPER_ADMIN_PHONE
+
+});
+
+await eventBus.initialize?.();
+
+[
+    firebaseGateway,
+    memoryEngine,
+    presenceEngine,
+    monitoringEngine,
+    securityEngine,
+    speechEngine,
+    voiceEngine,
+    visionEngine,
+    analyticsEngine,
+    automationEngine,
+    androidBridge,
+    apiGateway,
+    aiBrain
+].forEach(engine=>{
+
+    if(engine){
+
+        engine.eventBus =
+            eventBus;
+
+    }
+
+});
+
+await firebaseGateway.initialize?.(mady);
+
+await memoryEngine.initialize?.(mady);
+
+await presenceEngine.initialize?.(mady);
+
+await monitoringEngine.initialize?.(mady);
+
+await securityEngine.initialize?.(mady);
+
+await speechEngine.initialize?.(mady);
+
+await voiceEngine.initialize?.(mady);
+
+await visionEngine.initialize?.(mady);
+
+await analyticsEngine.initialize?.(mady);
+
+await automationEngine.initialize?.(mady);
+
+await androidBridge.initialize?.(mady);
+
+await apiGateway.initialize?.(mady);
+
+await aiBrain.initialize?.(mady);
+
+await mady.initialize?.();
+
+console.log(
+    "✅ Tous les moteurs Mady sont initialisés."
+);
+
+return mady;
+
+}
+
+  const PAWAPAY_SERVER_URL = "https://malipay-pawapay-server.onrender.com";
+  const MALIPAY_AI_HEALTH_URL = "https://server-ia-p184.onrender.com/health";
+
+  const $ = id => document.getElementById(id);
+  const toEntries = value => value && typeof value === "object" ? Object.entries(value) : [];
+  const toValues = value => value && typeof value === "object" ? Object.values(value) : [];
+
+  function safeNumber(value){
+    const n = Number(value || 0);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function createdAtOf(item){
+    if(!item || typeof item !== "object") return 0;
+    const direct = safeNumber(item.createdAt || item.updatedAt || item.timestamp || item.dateMs);
+    if(direct > 0) return direct;
+
+    const parsed = Date.parse(item.date || item.created || item.completedAt || "");
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+
+  function isToday(timestamp){
+    if(!timestamp) return false;
+    const d = new Date(timestamp);
+    const now = new Date();
+    return d.getFullYear() === now.getFullYear()
+      && d.getMonth() === now.getMonth()
+      && d.getDate() === now.getDate();
+  }
+
+  function formatCompactMoney(amount){
+    const n = safeNumber(amount);
+    return new Intl.NumberFormat("fr-FR", {
+      notation: "compact",
+      maximumFractionDigits: 1
+    }).format(n);
+  }
+
+  function formatMoney(amount, currency = "FCFA"){
+    return new Intl.NumberFormat("fr-FR", {
+      maximumFractionDigits: currency === "FCFA" || currency === "XOF" ? 0 : 2
+    }).format(safeNumber(amount)) + " " + currency;
+  }
+
+  function setText(id, value){
+    const el = $(id);
+    if(el) el.textContent = String(value);
+  }
+
+  function setStatus(id, text, tone = "ok"){
+    const el = $(id);
+    if(!el) return;
+    el.textContent = text;
+    el.className = tone;
+  }
+
+  function buildWave(){
+    const host = $("waveBars");
+    if(!host || host.children.length) return;
+
+    for(let i = 0; i < 150; i++){
+      const bar = document.createElement("span");
+      const center = Math.abs(i - 75);
+      const max = Math.max(12, 76 - center * .72);
+      const random = Math.max(8, Math.round(max * (.35 + Math.random() * .75)));
+
+      bar.style.setProperty("--h", random + "px");
+      bar.style.animationDelay = (i * 0.018) + "s";
+      host.appendChild(bar);
+    }
+  }
+
+  function updateClock(){
+    const now = new Date();
+    setText("clockText", now.toLocaleTimeString("fr-FR", {hour12:false}));
+    setText("dateText", now.toLocaleDateString("fr-FR", {
+      day:"2-digit",
+      month:"short",
+      year:"numeric"
+    }));
+  }
+
+  function getAdminName(){
+    if(verifiedAdmin?.name){
+      return verifiedAdmin.name;
+    }
+
+    try{
+      const admin =
+        JSON.parse(localStorage.getItem("loggedAdmin") || "null") ||
+        JSON.parse(localStorage.getItem("loggedUser") || "null");
+
+      return admin?.name || "Idrissa";
+    }catch{
+      return "Idrissa";
+    }
+  }
+
+  function speak(text, priority = "normal"){
+    if(!state.soundEnabled || !state.speechUnlocked || !("speechSynthesis" in window)) return;
+    const finalText = String(text || "").trim();
+    if(!finalText) return;
+
+    if(priority === "critical"){
+      window.speechSynthesis.cancel();
+    }else if(window.speechSynthesis.speaking){
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(finalText);
+    utterance.lang = "fr-FR";
+    utterance.rate = .98;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    const voices = window.speechSynthesis.getVoices();
+    const frenchVoice = voices.find(v => String(v.lang || "").toLowerCase().startsWith("fr"));
+    if(frenchVoice) utterance.voice = frenchVoice;
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function unlockSpeech(){
+    if(state.speechUnlocked) return;
+    state.speechUnlocked = true;
+    speak(
+      `Bonsoir ${getAdminName()}. Le Mady Command Center est connecté. La surveillance en temps réel est active.`,
+      "critical"
+    );
+  }
+
+  function toggleMady(){
+    unlockSpeech();
+    state.listening = !state.listening;
+
+    const mic = $("mainMic");
+    const status = $("madyStatusText");
+    const message = $("madyMessage");
+
+    mic?.classList.toggle("listening", state.listening);
+    if(mic){
+      mic.innerHTML = state.listening
+        ? '<i class="fa-solid fa-microphone-lines"></i>'
+        : '<i class="fa-solid fa-microphone"></i>';
+    }
+
+    if(status){
+      status.textContent = state.listening
+        ? "Écoute sécurisée en cours"
+        : "En surveillance active";
+    }
+
+    if(message){
+      message.textContent = state.listening
+        ? "Je vous écoute attentivement..."
+        : `Je vous écoute, ${getAdminName()}.`;
+    }
+
+    if(state.listening){
+      speak("Je vous écoute.");
+    }
+  }
+
+  function toggleSound(){
+    unlockSpeech();
+    state.soundEnabled = !state.soundEnabled;
+    const icon = $("soundIcon");
+
+    if(icon){
+      icon.className = state.soundEnabled
+        ? "fa-solid fa-volume-high"
+        : "fa-solid fa-volume-xmark";
+    }
+
+    if(state.soundEnabled){
+      speak("Les annonces vocales sont activées.", "critical");
+    }else{
+      window.speechSynthesis?.cancel();
+    }
+  }
+
+  function toggleTranscript(){
+    unlockSpeech();
+    $("transcriptPanel")?.classList.toggle("show");
+  }
+
+  window.toggleMadyDemo = toggleMady;
+  window.toggleSound = toggleSound;
+  window.toggleTranscript = toggleTranscript;
+
+  function humanTime(timestamp){
+    const d = new Date(timestamp || Date.now());
+    return d.toLocaleTimeString("fr-FR", {
+      hour:"2-digit",
+      minute:"2-digit",
+      second:"2-digit"
+    });
+  }
+
+  function makeEvent({
+    id,
+    type,
+    severity = "info",
+    title,
+    description,
+    timestamp = Date.now(),
+    icon = "fa-circle-info",
+    amount = 0,
+    currency = "FCFA",
+    source = ""
+  }){
+    return {
+      id: String(id || `${type}_${timestamp}_${Math.random()}`),
+      type,
+      severity,
+      title,
+      description,
+      timestamp: safeNumber(timestamp) || Date.now(),
+      icon,
+      amount: safeNumber(amount),
+      currency,
+      source
+    };
+  }
+
+  function flattenHistory(historyRoot){
+    const result = [];
+
+    for(const [phone, records] of toEntries(historyRoot)){
+      for(const [id, tx] of toEntries(records)){
+        result.push({...tx, __id:id, __ownerPhone:phone});
+      }
+    }
+
+    return result;
+  }
+
+  function flattenTopups(root){
+    const result = [];
+    for(const [phone, deposits] of toEntries(root)){
+      for(const [id, item] of toEntries(deposits)){
+        result.push({...item, __id:id, __ownerPhone:phone});
+      }
+    }
+    return result;
+  }
+
+  function buildEvents(){
+    const events = [];
+    const historyItems = flattenHistory(state.history);
+
+    historyItems.forEach(tx => {
+      const timestamp = createdAtOf(tx);
+      const amount = safeNumber(tx.amountOriginal ?? tx.amountConverted ?? tx.amount);
+      const isFailed = String(tx.status || "").toUpperCase() === "FAILED";
+
+      events.push(makeEvent({
+        id:`history_${tx.__ownerPhone}_${tx.__id}`,
+        type:"transaction",
+        severity:isFailed ? "high" : "info",
+        title:isFailed ? "Transaction échouée" : "Transaction enregistrée",
+        description:`${formatMoney(amount, tx.walletCurrency || tx.currency || "FCFA")} — ${tx.from || tx.__ownerPhone} vers ${tx.to || "destination non précisée"}`,
+        timestamp,
+        icon:isFailed ? "fa-triangle-exclamation" : "fa-right-left",
+        amount,
+        currency:tx.walletCurrency || tx.currency || "FCFA",
+        source:"history"
+      }));
+    });
+
+    flattenTopups(state.topups).forEach(item => {
+      const status = String(item.status || "UNKNOWN").toUpperCase();
+      const failed = status === "FAILED";
+      const completed = status === "COMPLETED";
+
+      events.push(makeEvent({
+        id:`topup_${item.__ownerPhone}_${item.__id}`,
+        type:"topup",
+        severity:failed ? "critical" : completed ? "info" : "medium",
+        title:failed
+          ? "Recharge pawaPay échouée"
+          : completed
+          ? "Recharge pawaPay terminée"
+          : "Recharge pawaPay en attente",
+        description:`Dépôt ${item.depositId || item.__id} — ${formatMoney(item.amount, item.currency || "FCFA")}`,
+        timestamp:createdAtOf(item),
+        icon:failed ? "fa-triangle-exclamation" : completed ? "fa-circle-check" : "fa-clock",
+        amount:item.amount,
+        currency:item.currency || "FCFA",
+        source:"topupRequests"
+      }));
+    });
+
+    toEntries(state.claims).forEach(([id, claim]) => {
+      const status = String(claim.status || "pending").toLowerCase();
+      if(["resolved","closed","rejected"].includes(status)) return;
+
+      events.push(makeEvent({
+        id:`claim_${id}`,
+        type:"claim",
+        severity:safeNumber(claim.riskScore) >= 4 ? "critical" : "high",
+        title:"Nouvelle réclamation ouverte",
+        description:`${claim.userName || claim.user || "Utilisateur"} — transaction ${claim.txId || id}`,
+        timestamp:createdAtOf(claim),
+        icon:"fa-file-circle-exclamation",
+        source:"serviceClaims"
+      }));
+    });
+
+    toEntries(state.scheduledTransfers).forEach(([id, item]) => {
+      if(item.active === false || !item.lastError) return;
+
+      events.push(makeEvent({
+        id:`scheduled_${id}_${item.updatedAt || item.lastExecutedAt || ""}`,
+        type:"scheduled",
+        severity:"high",
+        title:"Transfert programmé en anomalie",
+        description:`${item.lastError} — ${item.from || ""} vers ${item.to || ""}`,
+        timestamp:createdAtOf(item),
+        icon:"fa-calendar-xmark",
+        source:"scheduledTransfers"
+      }));
+    });
+
+    toEntries(state.users).forEach(([phone, user]) => {
+      const timestamp = createdAtOf(user);
+      if(!timestamp || Date.now() - timestamp > 24 * 60 * 60 * 1000) return;
+
+      events.push(makeEvent({
+        id:`user_${phone}_${timestamp}`,
+        type:"user",
+        severity:"info",
+        title:"Nouvel utilisateur inscrit",
+        description:`${user.name || "Utilisateur"} — ${user.phone || phone}`,
+        timestamp,
+        icon:"fa-user-plus",
+        source:"users"
+      }));
+    });
+
+    state.events = events
+      .filter(event => event.timestamp > 0)
+      .sort((a,b) => b.timestamp - a.timestamp)
+      .slice(0, 250);
+
+    state.alerts = state.events
+      .filter(event => ["critical","high","medium"].includes(event.severity))
+      .slice(0, 50);
+
+    renderEvents();
+    renderMetrics();
+    announceNewImportantEvents();
+  }
+
+  function iconTone(severity){
+    if(severity === "critical") return "red";
+    if(severity === "high" || severity === "medium") return "orange";
+    if(severity === "success") return "green";
+    return "blue";
+  }
+
+  function severityLabel(severity){
+    if(severity === "critical") return "Critique";
+    if(severity === "high") return "Élevée";
+    if(severity === "medium") return "Moyenne";
+    return "Info";
+  }
+
+  function severityClass(severity){
+    if(severity === "critical") return "danger";
+    if(severity === "high" || severity === "medium") return "warn";
+    return "ok";
+  }
+
+  function renderEvents(){
+    const alertsList = $("alertsList");
+    const activityList = $("activityList");
+
+    if(alertsList){
+      const alerts = state.alerts.slice(0,5);
+      alertsList.innerHTML = alerts.length
+        ? alerts.map(event => `
+            <article class="alert-item">
+              <div class="alert-icon ${iconTone(event.severity)}">
+                <i class="fa-solid ${event.icon}"></i>
+              </div>
+              <div class="alert-copy">
+                <strong>${escapeHtml(event.title)}</strong>
+                <small>${escapeHtml(event.description)}</small>
+              </div>
+              <div class="alert-meta">
+                <time>${humanTime(event.timestamp)}</time>
+                <span class="severity ${severityClass(event.severity)}">${severityLabel(event.severity)}</span>
+              </div>
+            </article>
+          `).join("")
+        : `
+            <article class="alert-item">
+              <div class="alert-icon green"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="alert-copy">
+                <strong>Aucune alerte importante</strong>
+                <small>La surveillance continue en temps réel.</small>
+              </div>
+              <div class="alert-meta"><time>${humanTime(Date.now())}</time></div>
+            </article>
+          `;
+    }
+
+    if(activityList){
+      const events = state.events.slice(0,7);
+      activityList.innerHTML = events.length
+        ? events.map(event => `
+            <div class="activity-row">
+              <i class="fa-solid ${event.icon}" style="${activityIconStyle(event.severity)}"></i>
+              <time>${humanTime(event.timestamp)}</time>
+              <span>${escapeHtml(event.title)} — ${escapeHtml(event.description)}</span>
+            </div>
+          `).join("")
+        : `
+            <div class="activity-row">
+              <i class="fa-solid fa-satellite-dish" style="background:#0754a7;color:#7bc5ff"></i>
+              <time>${humanTime(Date.now())}</time>
+              <span>Connexion au flux d’activités MaliPay…</span>
+            </div>
+          `;
+    }
+  }
+
+  function activityIconStyle(severity){
+    if(severity === "critical") return "background:#913d42;color:#ff8c96";
+    if(severity === "high" || severity === "medium") return "background:#9e5d16;color:#ffc269";
+    return "background:#0754a7;color:#7bc5ff";
+  }
+
+  function escapeHtml(value){
+    return String(value ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function renderMetrics(){
+    const users = toValues(state.users);
+    const onlineUsers = users.filter(user => {
+      if(user.online === true || user.isOnline === true || user.status === "online") return true;
+      const lastSeen = safeNumber(user.lastSeenAt || user.lastActiveAt || user.updatedAt);
+      return lastSeen > 0 && Date.now() - lastSeen <= 15 * 60 * 1000;
+    }).length;
+
+    const historyItems = flattenHistory(state.history);
+    const todayTransactions = historyItems.filter(tx => isToday(createdAtOf(tx)));
+
+    const sentKeys = new Set();
+    let todayVolume = 0;
+
+    todayTransactions.forEach(tx => {
+      const identity = tx.customID || `${tx.from}_${tx.to}_${tx.createdAt}_${tx.amountOriginal}`;
+      if(sentKeys.has(identity)) return;
+      sentKeys.add(identity);
+
+      if(tx.type === "received") return;
+      todayVolume += safeNumber(tx.amountOriginal ?? tx.amountConverted ?? tx.amount);
+    });
+
+    const topupItems = flattenTopups(state.topups);
+    const pendingTopups = topupItems.filter(item =>
+      !["COMPLETED","FAILED"].includes(String(item.status || "").toUpperCase())
+    ).length;
+
+    const openClaims = toValues(state.claims).filter(claim =>
+      !["resolved","closed","rejected"].includes(String(claim.status || "pending").toLowerCase())
+    ).length;
+
+    const national = safeNumber(state.treasury?.national?.balance);
+    const international = safeNumber(state.treasury?.international?.balance);
+    const startup = safeNumber(state.treasury?.startup?.balance);
+    const commissions = national + international + startup;
+
+    const todayAlerts = state.alerts.filter(event => isToday(event.timestamp));
+    const critical = todayAlerts.filter(event => event.severity === "critical").length;
+
+    setText("onlineUsersCount", onlineUsers.toLocaleString("fr-FR"));
+    setText("todayTransactionsCount", todayTransactions.length.toLocaleString("fr-FR"));
+    setText("todayTransferVolume", formatCompactMoney(todayVolume));
+    setText("pendingTopupsCount", pendingTopups.toLocaleString("fr-FR"));
+    setText("openClaimsCount", openClaims.toLocaleString("fr-FR"));
+    setText("todayCommissions", formatCompactMoney(commissions));
+    setText("criticalAlertsCount", critical);
+    setText("todayAlertsCount", todayAlerts.length);
+    setText("treatedEventsCount", state.events.filter(event => isToday(event.timestamp) && event.severity === "info").length);
+    setText("topAlertBadge", state.alerts.length);
+
+    const message = $("madyMessage");
+    if(message && !state.listening){
+      message.textContent = state.alerts.length
+        ? `${state.alerts.length} alerte${state.alerts.length > 1 ? "s" : ""} sous surveillance, ${getAdminName()}.`
+        : `Tout est calme, ${getAdminName()}.`;
+    }
+  }
+
+  function announceNewImportantEvents(){
+    if(!state.initialDataLoaded){
+      state.events.forEach(event => state.announcedEventIds.add(event.id));
+      state.initialDataLoaded = true;
+      return;
+    }
+
+    const recentImportant = state.events
+      .filter(event =>
+        ["critical","high"].includes(event.severity)
+        && !state.announcedEventIds.has(event.id)
+        && Date.now() - event.timestamp < 10 * 60 * 1000
+      )
+      .slice(0,3);
+
+    recentImportant.forEach(event => {
+      state.announcedEventIds.add(event.id);
+      speak(
+        `${event.severity === "critical" ? "Alerte critique. " : ""}${event.title}. ${event.description}`,
+        event.severity === "critical" ? "critical" : "normal"
+      );
+    });
+  }
+
+  function listenPath(path, targetKey, afterUpdate = buildEvents){
+    onValue(ref(db, path), snapshot => {
+      state[targetKey] = snapshot.val() || {};
+      afterUpdate();
+    }, error => {
+      console.error(`Erreur Firebase sur ${path}:`, error);
+    });
+  }
+
+  function startRealtimeListeners(){
+    onValue(ref(db, ".info/connected"), snapshot => {
+      const connected = snapshot.val() === true;
+      setStatus("firebaseStatusTop", connected ? "Connecté" : "Hors ligne", connected ? "ok" : "danger");
+
+      if(connected){
+        setText("madyStatusText", "En surveillance active");
+      }else{
+        setText("madyStatusText", "Connexion Firebase interrompue");
+        speak("Attention. La connexion en temps réel à Firebase est interrompue.", "critical");
+      }
+    });
+
+    listenPath("users", "users");
+
+      onValue(ref(db, "presence"), snapshot => {
+
+        const presence = snapshot.val() || {};
+
+        detectPresenceChanges(presence);
+
+    });
+
+    listenPath("history", "history");
+    listenPath("topupRequests", "topups");
+    listenPath("serviceClaims", "claims");
+    listenPath("treasury", "treasury", renderMetrics);
+    listenPath("scheduledTransfers", "scheduledTransfers");
+    listenPath("airtimeRequests", "airtimeRequests");
+    listenPath("dataRequests", "dataRequests");
+    listenPath("canalRequests", "canalRequests");
+
+    onValue(ref(db, "systemHealth"), snapshot => {
+      const health = snapshot.val() || {};
+      applyExternalHealth(health);
+    });
+
+    onValue(ref(db, "settings/serviceStatus"), snapshot => {
+      const status = snapshot.val() || {};
+      applyExternalHealth(status);
+    });
+  }
+
+
+
+  function applyExternalHealth(health){
+    const reloadly = health.reloadly || health.Reloadly;
+    const pawapay = health.pawapay || health.pawaPay;
+    const server = health.server || health.malipayServer;
+
+    if(reloadly){
+      const text = reloadly.label || reloadly.status || "À vérifier";
+      const ok = ["ok","online","operational","connected"].includes(String(reloadly.status || "").toLowerCase());
+      setStatus("reloadlyStatusTop", text, ok ? "ok" : "warn");
+    }
+
+    if(pawapay){
+      const text = pawapay.label || pawapay.status || "À vérifier";
+      const ok = ["ok","online","operational","connected"].includes(String(pawapay.status || "").toLowerCase());
+      setStatus("pawapayStatusTop", text, ok ? "ok" : "warn");
+    }
+
+    if(server){
+      const text = server.label || server.status || "À vérifier";
+      const ok = ["ok","online","operational","connected"].includes(String(server.status || "").toLowerCase());
+      setStatus("serverStatusTop", text, ok ? "ok" : "danger");
+    }
+  }
+
+  function detectPresenceChanges(presence){
+
+        const previous =
+            state.knownPresence || {};
+
+        state.knownPresence = presence;
+
+        Object.entries(presence).forEach(([phone,data])=>{
+
+            const isOnline =
+                data &&
+                data.online === true;
+
+            const wasOnline =
+                previous[phone] &&
+                previous[phone].online === true;
+
+            if(isOnline && !wasOnline){
+
+                state.onlineUsers.add(phone);
+
+                const name =
+                    data.name ||
+                    "Utilisateur";
+
+                speak(
+                    `${name} vient de se connecter à MaliPay.`,
+                    "normal"
+                );
+
+            }
+
+            if(!isOnline && wasOnline){
+
+                state.onlineUsers.delete(phone);
+
+                const name =
+                    data.name ||
+                    "Utilisateur";
+
+                speak(
+                    `${name} vient de se déconnecter.`,
+                    "normal"
+                );
+
+            }
+
+        });
+
+        const counter =
+            document.getElementById(
+                "onlineUsersCount"
+            );
+
+        if(counter){
+
+            counter.textContent =
+                state.onlineUsers.size
+                    .toLocaleString("fr-FR");
+
+        }
+
+    }
+
+  async function checkHttpService(url, statusId, successText){
+    try{
+      const response = await fetch(url, {
+        method:"GET",
+        cache:"no-store",
+        mode:"cors"
+      });
+
+      if(!response.ok) throw new Error(`HTTP ${response.status}`);
+      setStatus(statusId, successText, "ok");
+      return true;
+    }catch(error){
+      console.warn("Service indisponible:", url, error.message);
+      setStatus(statusId, "Indisponible", "danger");
+      return false;
+    }
+  }
+
+  async function checkExternalServices(){
+    const [pawapayOk, aiOk] = await Promise.all([
+      checkHttpService(`${PAWAPAY_SERVER_URL}/pawapay/configuration`, "pawapayStatusTop", "Opérationnel"),
+      checkHttpService(MALIPAY_AI_HEALTH_URL, "serverStatusTop", "En ligne")
+    ]);
+
+    if(!pawapayOk){
+      speak("Attention. Le serveur pawaPay de MaliPay ne répond pas actuellement.", "critical");
+    }
+
+    if(!aiOk){
+      speak("Attention. Le serveur intelligence de Mady ne répond pas actuellement.", "critical");
+    }
+
+    // Reloadly n'a pas d'URL publique sûre dans cette page.
+    // Son état peut être alimenté par settings/serviceStatus/reloadly ou systemHealth/reloadly.
+    if($("reloadlyStatusTop")?.textContent === "Vérification…"){
+      setStatus("reloadlyStatusTop", "À connecter", "warn");
+    }
+  }
+
+  document.addEventListener("click", unlockSpeech, {once:true});
+  document.addEventListener("keydown", unlockSpeech, {once:true});
+
+
+  /* =====================================================
+     NAVIGATION ADMINISTRATIVE INTÉGRÉE
+  ===================================================== */
+
+  const commandDashboard =
+    document.getElementById("commandDashboard");
+
+  const adminWorkspace =
+    document.getElementById("adminWorkspace");
+
+  const adminWorkspaceFrame =
+    document.getElementById("adminWorkspaceFrame");
+
+  const workspaceTitle =
+    document.getElementById("workspaceTitle");
+
+  const workspacePath =
+    document.getElementById("workspacePath");
+
+  const workspaceLoader =
+    document.getElementById("workspaceLoader");
+
+  const allowedAdminPages = new Set([
+    "admin.html",
+    "users.html",
+    "history.html",
+    "claims.html",
+    "autopilot.html",
+    "treasury.html",
+    "pub.html",
+    "currencies.html",
+    "money-monitor.html",
+    "service-appel.html",
+    "carte.html"
+  ]);
+
+  let currentWorkspacePage = "";
+
+  function setActiveNavigation(targetElement = null){
+    document
+      .querySelectorAll(".nav-item")
+      .forEach(item => {
+        item.classList.remove(
+          "active",
+          "workspace-active"
+        );
+      });
+
+    if(targetElement){
+      targetElement.classList.add(
+        targetElement.dataset.home === "true"
+          ? "active"
+          : "workspace-active"
+      );
+    }
+  }
+
+  function showCommandDashboard(){
+    currentWorkspacePage = "";
+
+    if(adminWorkspaceFrame){
+      adminWorkspaceFrame.src =
+        "about:blank";
+    }
+
+    commandDashboard?.classList.remove(
+      "workspace-hidden"
+    );
+
+    adminWorkspace?.classList.remove(
+      "show"
+    );
+
+    const homeItem =
+      document.querySelector(
+        '.nav-item[data-home="true"]'
+      );
+
+    setActiveNavigation(homeItem);
+
+    history.replaceState(
+      {
+        madyView: "home"
+      },
+      "",
+      "mady-command-center.html"
+    );
+  }
+
+  function openAdminPageInsideCenter(
+    page,
+    title,
+    navElement = null,
+    addToHistory = true
+  ){
+    const cleanPage =
+      String(page || "")
+        .trim()
+        .replace(/^\.?\//, "");
+
+    if(!allowedAdminPages.has(cleanPage)){
+      showToast?.(
+        "❌ Cette page n’est pas autorisée dans le centre.",
+        "error"
+      );
+
+      return;
+    }
+
+    currentWorkspacePage =
+      cleanPage;
+
+    if(workspaceTitle){
+      workspaceTitle.textContent =
+        title || "Espace administratif";
+    }
+
+    if(workspacePath){
+      workspacePath.textContent =
+        "Mady Command Center / " +
+        cleanPage;
+    }
+
+    workspaceLoader?.classList.remove(
+      "hidden"
+    );
+
+    commandDashboard?.classList.add(
+      "workspace-hidden"
+    );
+
+    adminWorkspace?.classList.add(
+      "show"
+    );
+
+    setActiveNavigation(navElement);
+
+    adminWorkspaceFrame.src =
+      cleanPage;
+
+    if(addToHistory){
+      history.pushState(
+        {
+          madyView: "workspace",
+          page: cleanPage,
+          title:
+            title ||
+            "Espace administratif"
+        },
+        "",
+        "mady-command-center.html?module=" +
+        encodeURIComponent(cleanPage)
+      );
+    }
+
+    writeAdminAudit(
+      "ADMIN_PAGE_OPENED_INSIDE_MADY",
+      {
+        page:
+          cleanPage,
+        title:
+          title || ""
+      }
+    );
+  }
+
+  document
+    .querySelectorAll(
+      ".nav-item[data-page]"
+    )
+    .forEach(item => {
+      item.addEventListener(
+        "click",
+        event => {
+          event.preventDefault();
+
+          openAdminPageInsideCenter(
+            item.dataset.page,
+            item.dataset.title,
+            item
+          );
+        }
+      );
+    });
+
+  document
+    .querySelector(
+      '.nav-item[data-home="true"]'
+    )
+    ?.addEventListener(
+      "click",
+      event => {
+        event.preventDefault();
+        showCommandDashboard();
+      }
+    );
+
+  document
+    .querySelector(
+      '.nav-item[data-logout="true"]'
+    )
+    ?.addEventListener(
+      "click",
+      async event => {
+        event.preventDefault();
+
+        const confirmed =
+          confirm(
+            "Voulez-vous fermer la session administrative ?"
+          );
+
+        if(confirmed){
+          await window.secureMadyLogout();
+        }
+      }
+    );
+
+  document
+    .getElementById(
+      "workspaceBackBtn"
+    )
+    ?.addEventListener(
+      "click",
+      ()=>{
+        showCommandDashboard();
+      }
+    );
+
+  document
+    .getElementById(
+      "workspaceRefreshBtn"
+    )
+    ?.addEventListener(
+      "click",
+      ()=>{
+        if(!currentWorkspacePage){
+          return;
+        }
+
+        workspaceLoader?.classList.remove(
+          "hidden"
+        );
+
+        adminWorkspaceFrame.src =
+          currentWorkspacePage;
+      }
+    );
+
+  document
+    .getElementById(
+      "workspaceExternalBtn"
+    )
+    ?.addEventListener(
+      "click",
+      ()=>{
+        if(currentWorkspacePage){
+          window.open(
+            currentWorkspacePage,
+            "_blank",
+            "noopener"
+          );
+        }
+      }
+    );
+
+  adminWorkspaceFrame
+    ?.addEventListener(
+      "load",
+      ()=>{
+        workspaceLoader?.classList.add(
+          "hidden"
+        );
+
+        /*
+        Les pages sont du même projet et du même domaine.
+        Nous essayons de faire remonter leur titre réel.
+        */
+        try{
+          const childTitle =
+            adminWorkspaceFrame
+              .contentDocument
+              ?.title;
+
+          if(
+            childTitle &&
+            workspaceTitle
+          ){
+            workspaceTitle.textContent =
+              childTitle;
+          }
+        }catch(error){}
+      }
+    );
+
+  window.addEventListener(
+    "popstate",
+    event => {
+      const state =
+        event.state || {};
+
+      if(
+        state.madyView ===
+        "workspace" &&
+        state.page
+      ){
+        const navElement =
+          document.querySelector(
+            `.nav-item[data-page="${CSS.escape(state.page)}"]`
+          );
+
+        openAdminPageInsideCenter(
+          state.page,
+          state.title,
+          navElement,
+          false
+        );
+
+        return;
+      }
+
+      showCommandDashboard();
+    }
+  );
+
+  function restoreWorkspaceFromUrl(){
+    const params =
+      new URLSearchParams(
+        window.location.search
+      );
+
+    const requestedPage =
+      params.get("module");
+
+    if(
+      !requestedPage ||
+      !allowedAdminPages.has(
+        requestedPage
+      )
+    ){
+      showCommandDashboard();
+      return;
+    }
+
+    const navElement =
+      document.querySelector(
+        `.nav-item[data-page="${CSS.escape(requestedPage)}"]`
+      );
+
+    openAdminPageInsideCenter(
+      requestedPage,
+      navElement?.dataset.title ||
+      "Espace administratif",
+      navElement,
+      false
+    );
+  }
+
+  async function bootstrapMadyCommandCenter(){
+    try{
+      const accessGranted =
+        await verifyAdminAccess();
+
+      if(!accessGranted){
+        return;
+      }
+
+      updateAdminIdentityUI();
+      startAdminSessionProtection();
+      restoreWorkspaceFromUrl();
+
+      buildWave();
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      setText("madyMessage", `Je vous écoute, ${getAdminName()}.`);
+
+      await initializeMadyAI();
+
+      startRealtimeListeners();
+      checkExternalServices();
+      setInterval(checkExternalServices, 5 * 60 * 1000);
+
+      console.log("✅ Mady Command Center connecté à Firebase.");
+
+    }catch(error){
+      console.error(
+        "Échec initialisation sécurisée Mady :",
+        error
+      );
+
+      redirectToLogin(
+        "Erreur de vérification administrative"
+      );
+    }
+  }
+
+  window.addEventListener(
+    "load",
+    bootstrapMadyCommandCenter
+);
+</script>
+
+<!-- ==========================================================
+     MOTEURS DE MADY
+========================================================== -->
+
+<script src="Mady-core/event-bus.js"></script>
+<script src="Mady-core/mady-core.js"></script>
+<script src="Mady-core/firebase-gateway.js"></script>
+<script src="Mady-core/presence-engine.js"></script>
+<script src="Mady-core/memory-engine.js"></script>
+<script src="Mady-core/monitoring-engine.js"></script>
+<script src="Mady-core/voice-engine.js"></script>
+<script src="Mady-core/speech-engine.js"></script>
+<script src="Mady-core/vision-engine.js"></script>
+<script src="Mady-core/security-engine.js"></script>
+<script src="Mady-core/analytics-engine.js"></script>
+<script src="Mady-core/automation-engine.js"></script>
+<script src="Mady-core/android-bridge.js"></script>
+<script src="Mady-core/api-gateway.js"></script>
+<script src="Mady-core/ai-brain.js"></script>
+
+</body>
+</html>
